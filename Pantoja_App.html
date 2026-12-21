@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Pantoja App</title>
+
+    <!-- Meta tags PWA para instalação na tela inicial em tela cheia (Android e iOS) -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pantoja App">
+    <meta name="theme-color" content="#0f172a">
+
+    <!-- Favicon e ícone de tela inicial em SVG inline (quadrado verde com haltere branco rotacionado -45°) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2310b981'/%3E%3Cg transform='translate(32 32) rotate(-45) translate(-12 -12)' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 6.5v11'/%3E%3Cpath d='M17.5 6.5v11'/%3E%3Cpath d='M3.5 9v6'/%3E%3Cpath d='M20.5 9v6'/%3E%3Cpath d='M6.5 12h11'/%3E%3C/g%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2310b981'/%3E%3Cg transform='translate(32 32) rotate(-45) translate(-12 -12)' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 6.5v11'/%3E%3Cpath d='M17.5 6.5v11'/%3E%3Cpath d='M3.5 9v6'/%3E%3Cpath d='M20.5 9v6'/%3E%3Cpath d='M6.5 12h11'/%3E%3C/g%3E%3C/svg%3E">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        html.dark {
+            color-scheme: dark;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        html.dark body {
+            background-color: #020617;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        html.dark ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 antialiased min-h-screen pb-10 transition-colors duration-200">
+
+    <!-- CABEÇALHO -->
+    <header class="bg-[#0f172a] dark:border-b dark:border-slate-800 text-white sticky top-0 z-30 shadow-md">
+        <div class="max-w-md mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+            <!-- Identidade visual do Pantoja App -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="bg-emerald-500 w-10 h-10 rounded-xl flex items-center justify-center shadow-inner shrink-0 text-white" aria-label="Ícone do Pantoja App">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 -rotate-45">
+                        <path d="M6.5 6.5v11"/>
+                        <path d="M17.5 6.5v11"/>
+                        <path d="M3.5 9v6"/>
+                        <path d="M20.5 9v6"/>
+                        <path d="M6.5 12h11"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base font-extrabold leading-tight tracking-tight text-white truncate">Pantoja App</h1>
+                    <p class="text-[11px] text-slate-300 flex items-center gap-1.5 mt-0.5">
+                        <span id="statusDot" class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                        <span id="statusText" class="truncate">Conectando...</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Ações à direita: Tema + Usuário logado + Sair -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="btnHeaderTheme" aria-label="Alternar tema" title="Alternar tema"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-semibold transition">
+                    <span id="headerThemeIcon" class="flex items-center justify-center"></span>
+                    <span id="headerThemeLabel">Escuro</span>
+                </button>
+
+                <div id="headerUserWrap" class="hidden items-center gap-1.5">
+                    <span id="headerUserName" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold"></span>
+                    <button type="button" id="btnLogout" title="Sair da conta"
+                        class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-red-950/80 border border-slate-700 hover:border-red-500/50 text-slate-300 hover:text-red-200 text-[11px] font-semibold transition">
+                        Sair
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- TELA DE CARREGAMENTO INICIAL -->
+    <section id="loadingView" class="max-w-md mx-auto px-4 pt-16 text-center space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+            <div class="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+        </div>
+        <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Verificando acesso...</p>
+    </section>
+
+    <!-- TELA DE LOGIN COM GOOGLE -->
+    <section id="loginView" class="hidden max-w-md mx-auto px-4 pt-12">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm dark:shadow-xl border border-slate-200/80 dark:border-slate-800 text-center space-y-5">
+            <div class="bg-emerald-500 w-16 h-16 mx-auto rounded-2xl flex items-center justify-center shadow-lg text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8 -rotate-45">
+                    <path d="M6.5 6.5v11"/>
+                    <path d="M17.5 6.5v11"/>
+                    <path d="M3.5 9v6"/>
+                    <path d="M20.5 9v6"/>
+                    <path d="M6.5 12h11"/>
+                </svg>
+            </div>
+            <div class="space-y-1.5">
+                <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Pantoja App</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Entre com sua conta Google autorizada para acessar o saldo e registrar aulas em tempo real.</p>
+            </div>
+
+            <button type="button" id="btnGoogleLogin"
+                class="w-full py-3.5 px-4 rounded-xl bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-sm shadow-md transition flex items-center justify-center gap-3">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.88-3c-1.07.72-2.45 1.15-4.05 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+                    <path fill="#FBBC05" d="M5.28 14.29a7.2 7.2 0 0 1 0-4.58v-3.1H1.28a12 12 0 0 0 0 10.78l4-3.1z"/>
+                    <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"/>
+                </svg>
+                <span>Entrar com Google</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- TELA DE ACESSO NÃO AUTORIZADO -->
+    <section id="unauthorizedView" class="hidden max-w-md mx-auto px-4 pt-12">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm dark:shadow-xl border border-red-200 dark:border-red-900/60 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="m4.93 4.93 14.14 14.14"/>
+                </svg>
+            </div>
+            <div class="space-y-1">
+                <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Acesso não autorizado</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">O e-mail abaixo não tem permissão para acessar o Pantoja App:</p>
+                <p id="unauthorizedEmail" class="text-xs font-bold text-red-600 dark:text-red-400 pt-1 break-all"></p>
+            </div>
+            <button type="button" id="btnUnauthorizedLogout"
+                class="w-full py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition">
+                Sair e trocar de conta
+            </button>
+        </div>
+    </section>
+
+    <!-- CONTEÚDO PRINCIPAL DO APP (VISÍVEL APENAS PARA USUÁRIOS AUTORIZADOS) -->
+    <main id="appView" class="hidden max-w-md mx-auto px-4 pt-4 pb-8 space-y-4">
+
+        <!-- CARD PRINCIPAL: SALDO E CICLO ATUAL -->
+        <section class="w-full bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-2xl p-5 shadow-sm dark:shadow-lg border border-slate-200/80 dark:border-slate-800 transition-colors">
+            <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-300 tracking-wide">Saldo disponível</p>
+            <div class="mt-1 flex items-baseline gap-2">
+                <span id="balanceNumber" class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums">0</span>
+                <span id="balanceLabel" class="text-base font-semibold text-slate-500 dark:text-slate-300">créditos</span>
+            </div>
+
+            <!-- Botão principal: + Registrar Aula -->
+            <button type="button" id="btnRegisterClass"
+                class="w-full mt-4 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                <span>+ Registrar Aula</span>
+            </button>
+
+            <!-- Caixa interna: Ciclo atual -->
+            <div class="bg-slate-50 dark:bg-slate-800/70 rounded-xl p-4 mt-4 border border-slate-200/80 dark:border-slate-700/60 transition-colors">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white mb-3">Ciclo atual</h2>
+
+                <div>
+                    <div class="flex items-center justify-between text-xs mb-2">
+                        <span class="text-slate-600 dark:text-slate-300 font-medium">Aulas concluídas</span>
+                        <span id="consumptionRatio" class="font-bold text-slate-900 dark:text-white tabular-nums">0 / 0</span>
+                    </div>
+                    <div class="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div id="consumptionBar" class="h-full bg-emerald-500 dark:bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="pt-3 mt-3.5 border-t border-slate-200 dark:border-slate-700/70 flex items-center justify-between gap-3">
+                    <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Pagamento</span>
+                    <div id="statLastPayment" class="text-right">
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Nenhum pagamento</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CARD CONSUMO POR SEMANA (EMPILHADO D S T Q Q S S) -->
+        <section class="w-full bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 transition-colors">
+            <h2 class="text-base font-bold text-slate-900 dark:text-white mb-3">Consumo por semana</h2>
+            <div id="weeklyList" class="space-y-5"></div>
+        </section>
+
+        <!-- SEÇÃO ADMIN (EXCLUSIVA PARA GLAURO) -->
+        <section id="adminSection" class="hidden w-full bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-blue-200 dark:border-blue-900/60 overflow-hidden transition-colors">
+            <div class="px-5 py-3.5 bg-slate-900 dark:bg-slate-950 text-white flex items-center justify-between border-b border-slate-800">
+                <h2 class="text-base font-bold">Admin</h2>
+                <span class="text-[11px] font-semibold text-blue-200 bg-blue-500/20 px-2.5 py-0.5 rounded-full border border-blue-400/20">
+                    Glauro
+                </span>
+            </div>
+
+            <!-- Bloqueio opcional por PIN -->
+            <div id="adminPinGate" class="hidden p-5 space-y-3">
+                <p class="text-xs text-slate-600 dark:text-slate-300">Informe o PIN de 4 dígitos para acessar os controles administrativos.</p>
+                <form id="adminUnlockForm" class="flex gap-2">
+                    <input type="password" id="adminPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="••••"
+                        class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-center text-base font-bold tracking-[0.4em] focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button type="submit"
+                        class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition shrink-0">
+                        Desbloquear
+                    </button>
+                </form>
+                <p id="adminPinError" class="hidden text-xs font-semibold text-red-600 dark:text-red-400">PIN incorreto. Tente novamente.</p>
+            </div>
+
+            <!-- Controles Admin desbloqueados -->
+            <div id="adminControls" class="p-5 space-y-5">
+                <!-- Novo pacote / pagamento -->
+                <div class="space-y-3">
+                    <div>
+                        <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Novo pacote / pagamento</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Adicione créditos e registre o valor pago.</p>
+                    </div>
+                    <form id="packageForm" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="pkgCredits" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Créditos</label>
+                                <input type="number" id="pkgCredits" value="24" min="1" step="1" required
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label for="pkgAmount" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Valor (R$)</label>
+                                <input type="number" id="pkgAmount" value="1000" min="0" step="0.01" required
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="date" id="pkgDate" required
+                                class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <button type="submit" id="btnSubmitPackage"
+                                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition shrink-0">
+                                + Adicionar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- PIN opcional de 4 dígitos -->
+                <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-bold text-slate-800 dark:text-slate-100">PIN de Admin (opcional)</p>
+                        <button type="button" id="btnRemoveAdminPin"
+                            class="hidden text-[11px] font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition">
+                            Remover PIN
+                        </button>
+                    </div>
+                    <p id="adminPinStatus" class="text-[11px] text-slate-500 dark:text-slate-400">Nenhum PIN definido — acesso livre ao painel Admin.</p>
+                    <form id="updatePinForm" class="flex gap-2">
+                        <input type="password" id="newAdminPinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="Definir PIN (4 dígitos)"
+                            class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button type="submit"
+                            class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 text-white text-xs font-bold transition shrink-0">
+                            Salvar PIN
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Backup JSON (Exportar / Importar para Firestore) -->
+                <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                    <p class="text-xs font-bold text-slate-800 dark:text-slate-100">Backup JSON</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="btnExportBackup"
+                            class="py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white dark:border dark:border-slate-700 text-xs font-bold transition">
+                            Exportar Backup (JSON)
+                        </button>
+                        <button type="button" id="btnTriggerImport"
+                            class="py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 text-xs font-bold transition">
+                            Importar Backup (JSON)
+                        </button>
+                        <input type="file" id="importFileInput" accept=".json,application/json" class="hidden">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CARD HISTÓRICO (ÚLTIMOS 30 REGISTROS) -->
+        <section class="w-full bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 transition-colors">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">Histórico (Últimos 30 registros)</h2>
+                <span id="historyCount" class="text-xs font-medium text-slate-400">0 registros</span>
+            </div>
+            <div id="historyList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+        </section>
+
+        <!-- RODAPÉ -->
+        <footer class="text-center pt-2 pb-4 space-y-0.5">
+            <p class="text-xs font-bold text-slate-700 dark:text-slate-300">Pantoja App® 2027</p>
+            <p class="text-xs text-slate-400 dark:text-slate-500">by Glauro Meira</p>
+        </footer>
+    </main>
+
+    <!-- MODAL: REGISTRAR AULA -->
+    <div id="classModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-transparent dark:border-slate-800 overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-5 py-4 bg-slate-900 dark:bg-slate-950 text-white flex items-center justify-between shrink-0 border-b border-slate-800">
+                <h3 class="font-bold text-base">Registrar Aula</h3>
+                <button type="button" data-close-modal="classModal" class="w-8 h-8 rounded-full hover:bg-white/20 transition font-bold">✕</button>
+            </div>
+            <form id="classForm" class="p-5 space-y-4 overflow-y-auto">
+                <div>
+                    <label class="block text-base font-bold text-slate-900 dark:text-white mb-2.5">Quem fez a aula?</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" data-student="Glauro"
+                            class="class-student-btn py-2.5 px-2 text-center rounded-xl border-[3px] border-blue-600 text-blue-600 bg-white dark:bg-slate-800 dark:text-blue-400 text-xs font-bold transition-all">
+                            Glauro
+                        </button>
+                        <button type="button" data-student="Diana"
+                            class="class-student-btn py-2.5 px-2 text-center rounded-xl border-[3px] border-pink-600 text-pink-600 bg-white dark:bg-slate-800 dark:text-pink-400 text-xs font-bold transition-all">
+                            Diana
+                        </button>
+                        <button type="button" data-student="Parentes"
+                            class="class-student-btn py-2.5 px-2 text-center rounded-xl border-[3px] border-amber-500 text-amber-600 bg-white dark:bg-slate-800 dark:text-amber-400 text-xs font-bold transition-all">
+                            Parentes
+                        </button>
+                    </div>
+                    <p id="classStudentPrompt" class="hidden text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 rounded-lg px-2.5 py-1.5 mt-2">
+                        Selecione quem fez a aula para confirmar.
+                    </p>
+                </div>
+
+                <!-- Nome do parente (opcional) -->
+                <div id="classRelativeWrap" class="hidden">
+                    <label for="classRelativeName" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nome do parente (opcional)</label>
+                    <input type="text" id="classRelativeName" placeholder="Ex.: Eliane, Lucas"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <!-- Data da aula -->
+                <div>
+                    <label for="classDate" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Data da aula</label>
+                    <input type="date" id="classDate" required
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+                </div>
+
+                <p class="text-[11px] text-slate-400">
+                    Registrado por: <strong id="modalRegisteredBy" class="text-slate-700 dark:text-slate-200">—</strong>
+                </p>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" data-close-modal="classModal"
+                        class="flex-1 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="btnSubmitClass"
+                        class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md transition">
+                        Confirmar (-1 aula)
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRMAR EXCLUSÃO -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 dark:bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 border border-transparent dark:border-slate-800 w-full max-w-sm rounded-3xl shadow-2xl p-5 space-y-4">
+            <div>
+                <h3 class="font-bold text-slate-900 dark:text-white text-base">Excluir registro?</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">O saldo será recalculado em tempo real para todos.</p>
+            </div>
+            <p id="deleteSummary" class="text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-slate-700 dark:text-slate-200"></p>
+            <div class="flex gap-2.5">
+                <button type="button" data-close-modal="deleteModal"
+                    class="flex-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                    Cancelar
+                </button>
+                <button type="button" id="btnConfirmDelete"
+                    class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition">
+                    Excluir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICAÇÃO (1 SEGUNDO) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden bg-slate-900 dark:bg-slate-800 dark:border dark:border-slate-700 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl items-center gap-2 whitespace-nowrap">
+        <span id="toastMsg">Salvo com sucesso!</span>
+    </div>
+
+    <!-- LÓGICA DA APLICAÇÃO + FIREBASE V10 MODULAR -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signOut,
+            onAuthStateChanged
+        } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            deleteDoc,
+            onSnapshot,
+            writeBatch
+        } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+        // Configuração do projeto Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyAtsWnodOUA7sQtSQwvHqTyE3VAtck_M7Q",
+            authDomain: "pantoja-app.firebaseapp.com",
+            projectId: "pantoja-app",
+            storageBucket: "pantoja-app.firebasestorage.app",
+            messagingSenderId: "768601025260",
+            appId: "1:768601025260:web:4ec055544e69e989dc13c9",
+            measurementId: "G-0S3W4NHPVB"
+        };
+
+        // Inicialização Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+
+        // Mapeamento de usuários autorizados (e-mails em minúsculas)
+        const ALLOWED_USERS = {
+            'glauro@gmail.com': { name: 'Glauro', isAdmin: true },
+            'dianatlamorim@gmail.com': { name: 'Diana', isAdmin: false },
+            'dayanedejesuspantoja21@gmail.com': { name: 'Dayane', isAdmin: false }
+        };
+
+        // Chaves locais apenas para preferências de interface (tema e PIN opcional)
+        const STORAGE_KEYS = {
+            theme: 'pantoja_app_theme',
+            adminPin: 'pantoja_app_admin_pin'
+        };
+
+        // Estado da aplicação
+        let currentUser = null; // { email, name, isAdmin }
+        let records = [];
+        let unsubscribeRecords = null;
+        let selectedClassStudent = null;
+        let pendingDeleteId = null;
+        let isSubmittingClass = false;
+        let isSubmittingPackage = false;
+        let adminPin = '';
+        let isAdminUnlocked = true;
+        let themeMode = 'dark';
+
+        const systemDarkMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        // Utilitários de data e texto
+        function getTodayISO() {
+            const now = new Date();
+            return now.getFullYear() + '-' +
+                String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                String(now.getDate()).padStart(2, '0');
+        }
+
+        function parseISODate(dateStr) {
+            const parts = String(dateStr || '').split('-');
+            if (parts.length !== 3) return null;
+            return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        }
+
+        function formatDateBR(dateStr) {
+            const parts = String(dateStr || '').split('-');
+            if (parts.length !== 3) return '-';
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function formatShortBR(dateObj) {
+            return String(dateObj.getDate()).padStart(2, '0') + '/' +
+                String(dateObj.getMonth() + 1).padStart(2, '0');
+        }
+
+        function getWeekStartSunday(dateStr) {
+            const d = parseISODate(dateStr);
+            if (!d) return null;
+            d.setDate(d.getDate() - d.getDay());
+            d.setHours(0, 0, 0, 0);
+            return d;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, (m) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        function normalizeRecord(raw, fallbackId = '') {
+            if (!raw || typeof raw !== 'object') return null;
+            const type = raw.type === 'package' ? 'package' : 'class';
+            const createdAt = Number(raw.createdAt || Date.now());
+            const id = String(raw.id || fallbackId || `${type === 'package' ? 'pkg' : 'cls'}_${createdAt}`);
+            let student = '';
+            if (type === 'class') {
+                const s = String(raw.student || 'Glauro').trim();
+                student = (s === 'Parente' || s === 'Parentes') ? 'Parentes' : s;
+            }
+            return {
+                id,
+                type,
+                credits: type === 'package' ? (Number(raw.credits || raw.creditsDelta) || 0) : 0,
+                amount: type === 'package' ? (Number(raw.amount) || 0) : 0,
+                student,
+                relativeName: type === 'class' ? String(raw.relativeName || '') : '',
+                date: String(raw.date || getTodayISO()),
+                registeredBy: String(raw.registeredBy || 'Glauro'),
+                createdAt
+            };
+        }
+
+        // Status de conexão no cabeçalho
+        function setConnectionStatus(state, text) {
+            const dot = document.getElementById('statusDot');
+            const label = document.getElementById('statusText');
+            label.textContent = text;
+            if (state === 'online') {
+                dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+            } else if (state === 'error') {
+                dot.className = 'inline-block w-2 h-2 rounded-full bg-red-400 shrink-0';
+            } else {
+                dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
+            }
+        }
+
+        // Toast rápido de 1 segundo
+        let toastTimer = null;
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            toastMsg.textContent = msg;
+            toast.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-2 text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl whitespace-nowrap ' +
+                (isError ? 'bg-red-600 text-white' : 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 1000);
+        }
+
+        // Tema (Escuro padrão / Claro / Sistema)
+        const THEME_ICONS = {
+            dark: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-indigo-300"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+            light: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-amber-300"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+            system: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-emerald-300"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>'
+        };
+        const THEME_LABELS = { dark: 'Escuro', light: 'Claro', system: 'Sistema' };
+
+        function loadPreferences() {
+            try {
+                const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+                themeMode = (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'system') ? savedTheme : 'dark';
+            } catch {
+                themeMode = 'dark';
+            }
+
+            try {
+                const savedPin = localStorage.getItem(STORAGE_KEYS.adminPin);
+                if (savedPin && /^\d{4}$/.test(savedPin)) {
+                    adminPin = savedPin;
+                    isAdminUnlocked = false;
+                } else {
+                    adminPin = '';
+                    isAdminUnlocked = true;
+                }
+            } catch {
+                adminPin = '';
+                isAdminUnlocked = true;
+            }
+        }
+
+        function applyTheme() {
+            const prefersDark = systemDarkMedia ? systemDarkMedia.matches : true;
+            const useDark = themeMode === 'dark' || (themeMode === 'system' && prefersDark);
+            document.documentElement.classList.toggle('dark', useDark);
+            document.getElementById('headerThemeIcon').innerHTML = THEME_ICONS[themeMode];
+            document.getElementById('headerThemeLabel').textContent = THEME_LABELS[themeMode];
+        }
+
+        if (systemDarkMedia) {
+            const onSystemChange = () => { if (themeMode === 'system') applyTheme(); };
+            if (systemDarkMedia.addEventListener) systemDarkMedia.addEventListener('change', onSystemChange);
+            else if (systemDarkMedia.addListener) systemDarkMedia.addListener(onSystemChange);
+        }
+
+        document.getElementById('btnHeaderTheme').addEventListener('click', () => {
+            const next = { dark: 'light', light: 'system', system: 'dark' };
+            themeMode = next[themeMode] || 'dark';
+            try { localStorage.setItem(STORAGE_KEYS.theme, themeMode); } catch {}
+            applyTheme();
+            showToast(`Tema: ${THEME_LABELS[themeMode]}`);
+        });
+
+        // Controle de telas (loading / login / não autorizado / app)
+        function showView(viewId) {
+            ['loadingView', 'loginView', 'unauthorizedView', 'appView'].forEach((id) => {
+                document.getElementById(id).classList.toggle('hidden', id !== viewId);
+            });
+        }
+
+        // Modais
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            if (id === 'classModal') {
+                isSubmittingClass = false;
+                document.getElementById('classDate').value = getTodayISO();
+                document.getElementById('classRelativeName').value = '';
+                document.getElementById('modalRegisteredBy').textContent = currentUser ? currentUser.name : '—';
+                selectedClassStudent = (currentUser && (currentUser.name === 'Glauro' || currentUser.name === 'Diana'))
+                    ? currentUser.name
+                    : null;
+                updateClassStudentUI();
+            }
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+            btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+        });
+
+        // Seleção de aluno no modal Registrar Aula
+        function updateClassStudentUI() {
+            const activeStyles = {
+                Glauro: 'bg-blue-600 text-white border-blue-600',
+                Diana: 'bg-pink-600 text-white border-pink-600',
+                Parentes: 'bg-amber-500 text-white border-amber-500'
+            };
+            const inactiveStyles = {
+                Glauro: 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 border-blue-600 dark:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/50',
+                Diana: 'bg-white dark:bg-slate-800 text-pink-600 dark:text-pink-400 border-pink-600 dark:border-pink-500 hover:bg-pink-50 dark:hover:bg-pink-950/50',
+                Parentes: 'bg-white dark:bg-slate-800 text-amber-600 dark:text-amber-400 border-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/50'
+            };
+
+            document.querySelectorAll('.class-student-btn').forEach((btn) => {
+                const s = btn.getAttribute('data-student');
+                btn.className = 'class-student-btn py-2.5 px-2 text-center rounded-xl border-[3px] text-xs font-bold transition-all ' +
+                    (s === selectedClassStudent ? activeStyles[s] : inactiveStyles[s]);
+            });
+
+            document.getElementById('classRelativeWrap').classList.toggle('hidden', selectedClassStudent !== 'Parentes');
+
+            const promptEl = document.getElementById('classStudentPrompt');
+            const submitBtn = document.getElementById('btnSubmitClass');
+            if (!selectedClassStudent) {
+                promptEl.classList.remove('hidden');
+                submitBtn.disabled = true;
+                submitBtn.className = 'flex-1 py-3 rounded-xl bg-slate-300 dark:bg-slate-700 text-slate-500 dark:text-slate-400 text-sm font-bold cursor-not-allowed transition';
+            } else {
+                promptEl.classList.add('hidden');
+                if (!isSubmittingClass) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Confirmar (-1 aula)';
+                    submitBtn.className = 'flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md transition';
+                }
+            }
+        }
+
+        document.querySelectorAll('.class-student-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const s = btn.getAttribute('data-student');
+                selectedClassStudent = (selectedClassStudent === s) ? null : s;
+                updateClassStudentUI();
+            });
+        });
+
+        // Painel Admin (Glauro)
+        function updateAdminGateUI() {
+            const adminSection = document.getElementById('adminSection');
+            if (!currentUser || !currentUser.isAdmin) {
+                adminSection.classList.add('hidden');
+                return;
+            }
+            adminSection.classList.remove('hidden');
+
+            const hasPin = /^\d{4}$/.test(adminPin);
+            const gate = document.getElementById('adminPinGate');
+            const controls = document.getElementById('adminControls');
+            const statusEl = document.getElementById('adminPinStatus');
+            const removeBtn = document.getElementById('btnRemoveAdminPin');
+
+            if (!hasPin || isAdminUnlocked) {
+                gate.classList.add('hidden');
+                controls.classList.remove('hidden');
+            } else {
+                gate.classList.remove('hidden');
+                controls.classList.add('hidden');
+            }
+
+            statusEl.textContent = hasPin
+                ? 'PIN ativo (será solicitado ao abrir o painel Admin).'
+                : 'Nenhum PIN definido — acesso livre ao painel Admin.';
+            removeBtn.classList.toggle('hidden', !hasPin);
+        }
+
+        // Renderização de Saldo, Ciclo Atual, Consumo por Semana e Histórico
+        function renderAll() {
+            const packages = records.filter((r) => r.type === 'package');
+            const classes = records.filter((r) => r.type === 'class');
+
+            const totalCredits = packages.reduce((sum, p) => sum + (Number(p.credits) || 0), 0);
+            const totalDone = classes.length;
+            const balance = totalCredits - totalDone;
+            const pct = totalCredits > 0 ? Math.min(100, (totalDone / totalCredits) * 100) : 0;
+
+            // Saldo disponível e barra de progresso
+            document.getElementById('balanceNumber').textContent = balance;
+            document.getElementById('balanceLabel').textContent = Math.abs(balance) === 1 ? 'crédito' : 'créditos';
+            document.getElementById('consumptionRatio').textContent = `${totalDone} / ${totalCredits}`;
+            document.getElementById('consumptionBar').style.width = `${pct}%`;
+
+            // Último pagamento (pacote mais recente)
+            const lastPkg = packages.slice().sort((a, b) => {
+                if (b.date !== a.date) return b.date.localeCompare(a.date);
+                return b.createdAt - a.createdAt;
+            })[0];
+
+            const lastPaymentEl = document.getElementById('statLastPayment');
+            if (!lastPkg) {
+                lastPaymentEl.innerHTML = '<p class="text-xs text-slate-500 dark:text-slate-400">Nenhum pagamento</p>';
+            } else {
+                lastPaymentEl.innerHTML =
+                    `<p class="text-sm font-bold text-slate-900 dark:text-white tabular-nums">${brl.format(lastPkg.amount)}</p>` +
+                    `<p class="text-[11px] text-slate-500 dark:text-slate-400">em ${formatDateBR(lastPkg.date)}</p>`;
+            }
+
+            // Consumo por semana (a partir do ciclo atual: último pacote ou primeira aula)
+            const cycleClasses = lastPkg
+                ? classes.filter((c) => c.date >= lastPkg.date)
+                : classes.slice();
+
+            const weekMap = new Map();
+            cycleClasses.sort((a, b) => a.date.localeCompare(b.date)).forEach((cls) => {
+                const sunday = getWeekStartSunday(cls.date);
+                if (!sunday) return;
+                const key = sunday.getFullYear() + '-' +
+                    String(sunday.getMonth() + 1).padStart(2, '0') + '-' +
+                    String(sunday.getDate()).padStart(2, '0');
+
+                if (!weekMap.has(key)) {
+                    const saturday = new Date(sunday);
+                    saturday.setDate(sunday.getDate() + 6);
+                    weekMap.set(key, {
+                        key,
+                        start: sunday,
+                        end: saturday,
+                        Glauro: [0, 0, 0, 0, 0, 0, 0],
+                        Diana: [0, 0, 0, 0, 0, 0, 0],
+                        Parentes: [0, 0, 0, 0, 0, 0, 0]
+                    });
+                }
+
+                const d = parseISODate(cls.date);
+                if (!d) return;
+                const dow = d.getDay();
+                const bucket = weekMap.get(key);
+                if (cls.student === 'Glauro') bucket.Glauro[dow]++;
+                else if (cls.student === 'Diana') bucket.Diana[dow]++;
+                else bucket.Parentes[dow]++;
+            });
+
+            const weeks = Array.from(weekMap.values()).sort((a, b) => a.key.localeCompare(b.key));
+            const weeklyListEl = document.getElementById('weeklyList');
+
+            if (weeks.length === 0) {
+                weeklyListEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Nenhuma aula registrada neste ciclo.</p>';
+            } else {
+                const dayLetters = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+                const dayHeaderHtml = '<div class="grid grid-cols-[68px_repeat(7,1fr)] items-center gap-1.5 mb-1.5">' +
+                    '<span></span>' +
+                    dayLetters.map((l) => `<span class="text-[11px] font-semibold text-slate-400 text-center">${l}</span>`).join('') +
+                '</div>';
+
+                const buildRow = (label, counts, activeClass) => {
+                    const total = counts.reduce((s, c) => s + c, 0);
+                    if (total === 0) return ''; // Só exibe a linha se houver pelo menos 1 aula na semana
+                    const cells = counts.map((c) => {
+                        if (c > 0) {
+                            const txt = c > 1 ? String(c) : '';
+                            return `<div class="w-7 h-7 mx-auto rounded-md flex items-center justify-center text-[11px] font-bold ${activeClass}">${txt}</div>`;
+                        }
+                        return '<div class="w-7 h-7 mx-auto rounded-md bg-slate-100 dark:bg-slate-800"></div>';
+                    }).join('');
+
+                    return `<div class="grid grid-cols-[68px_repeat(7,1fr)] items-center gap-1.5">` +
+                        `<span class="text-xs font-medium text-slate-700 dark:text-slate-200 truncate">${label}</span>` +
+                        cells +
+                    `</div>`;
+                };
+
+                weeklyListEl.innerHTML = weeks.map((w, idx) => {
+                    const borderTop = idx > 0 ? 'pt-4 border-t border-slate-100 dark:border-slate-800' : '';
+                    return `<div class="${borderTop}">` +
+                        `<p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Semana ${idx + 1} (${formatShortBR(w.start)} a ${formatShortBR(w.end)})</p>` +
+                        dayHeaderHtml +
+                        `<div class="space-y-2">` +
+                            buildRow('Glauro', w.Glauro, 'bg-blue-600 text-white') +
+                            buildRow('Diana', w.Diana, 'bg-pink-600 text-white') +
+                            buildRow('Parentes', w.Parentes, 'bg-amber-500 text-white') +
+                        `</div>` +
+                    `</div>`;
+                }).join('');
+            }
+
+            // Histórico (Últimos 30 registros, mais recente primeiro)
+            const recent30 = records.slice().sort((a, b) => {
+                if (b.date !== a.date) return b.date.localeCompare(a.date);
+                return b.createdAt - a.createdAt;
+            }).slice(0, 30);
+
+            document.getElementById('historyCount').textContent = `${recent30.length} ${recent30.length === 1 ? 'registro' : 'registros'}`;
+            const historyEl = document.getElementById('historyList');
+            const canDelete = Boolean(currentUser && currentUser.isAdmin);
+
+            if (recent30.length === 0) {
+                historyEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Nenhum registro encontrado.</p>';
+            } else {
+                historyEl.innerHTML = recent30.map((item) => {
+                    let badgeClass = '';
+                    let badgeText = '';
+                    let title = '';
+
+                    if (item.type === 'package') {
+                        badgeClass = 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300';
+                        badgeText = '$';
+                        title = `Pacote +${item.credits} créditos (${brl.format(item.amount)})`;
+                    } else if (item.student === 'Glauro') {
+                        badgeClass = 'bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300';
+                        badgeText = 'G';
+                        title = 'Glauro';
+                    } else if (item.student === 'Diana') {
+                        badgeClass = 'bg-pink-100 dark:bg-pink-950/70 text-pink-700 dark:text-pink-300';
+                        badgeText = 'D';
+                        title = 'Diana';
+                    } else {
+                        badgeClass = 'bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300';
+                        badgeText = 'P';
+                        title = item.relativeName ? `Parentes (${escapeHtml(item.relativeName)})` : 'Parentes';
+                    }
+
+                    const delBtn = canDelete
+                        ? `<button type="button" data-delete-id="${escapeHtml(item.id)}" aria-label="Excluir registro" title="Excluir" class="delete-rec-btn text-slate-400 hover:text-red-600 dark:hover:text-red-400 p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/50 transition shrink-0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></button>`
+                        : '';
+
+                    return `<div class="py-3 flex items-center gap-3">` +
+                        `<div class="w-9 h-9 rounded-full ${badgeClass} flex items-center justify-center text-xs font-extrabold shrink-0">${badgeText}</div>` +
+                        `<div class="flex-1 min-w-0">` +
+                            `<p class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">${title}</p>` +
+                            `<p class="text-[11px] text-slate-400">${formatDateBR(item.date)} • Registrado por ${escapeHtml(item.registeredBy)}</p>` +
+                        `</div>` +
+                        delBtn +
+                    `</div>`;
+                }).join('');
+            }
+        }
+
+        // Listener em tempo real do Firestore
+        function startRealtimeSync() {
+            if (unsubscribeRecords) unsubscribeRecords();
+            setConnectionStatus('connecting', 'Sincronizando...');
+
+            const recordsRef = collection(db, 'records');
+            unsubscribeRecords = onSnapshot(
+                recordsRef,
+                (snapshot) => {
+                    records = snapshot.docs
+                        .map((d) => normalizeRecord(d.data(), d.id))
+                        .filter(Boolean);
+                    setConnectionStatus('online', 'Sincronizado');
+                    renderAll();
+                },
+                (err) => {
+                    console.error('Erro ao sincronizar Firestore:', err);
+                    setConnectionStatus('error', 'Sem permissão / erro');
+                    showToast('Erro ao carregar dados do Firebase.', true);
+                }
+            );
+        }
+
+        function stopRealtimeSync() {
+            if (unsubscribeRecords) {
+                unsubscribeRecords();
+                unsubscribeRecords = null;
+            }
+            records = [];
+        }
+
+        // Autenticação Google
+        document.getElementById('btnGoogleLogin').addEventListener('click', async () => {
+            try {
+                await signInWithPopup(auth, provider);
+            } catch (err) {
+                console.error('Erro no login Google:', err);
+                showToast('Não foi possível entrar com o Google.', true);
+            }
+        });
+
+        async function handleLogout() {
+            try {
+                stopRealtimeSync();
+                await signOut(auth);
+                showToast('Sessão encerrada.');
+            } catch (err) {
+                console.error('Erro ao sair:', err);
+                showToast('Erro ao sair da conta.', true);
+            }
+        }
+
+        document.getElementById('btnLogout').addEventListener('click', handleLogout);
+        document.getElementById('btnUnauthorizedLogout').addEventListener('click', handleLogout);
+
+        onAuthStateChanged(auth, (user) => {
+            const headerUserWrap = document.getElementById('headerUserWrap');
+            const headerUserName = document.getElementById('headerUserName');
+
+            if (!user) {
+                currentUser = null;
+                stopRealtimeSync();
+                headerUserWrap.classList.add('hidden');
+                headerUserWrap.classList.remove('flex');
+                setConnectionStatus('connecting', 'Aguardando login');
+                showView('loginView');
+                return;
+            }
+
+            const email = String(user.email || '').toLowerCase();
+            const mapped = ALLOWED_USERS[email];
+
+            if (!mapped) {
+                currentUser = null;
+                stopRealtimeSync();
+                headerUserWrap.classList.add('hidden');
+                headerUserWrap.classList.remove('flex');
+                document.getElementById('unauthorizedEmail').textContent = email || 'E-mail não identificado';
+                setConnectionStatus('error', 'Não autorizado');
+                showView('unauthorizedView');
+                return;
+            }
+
+            currentUser = { email, name: mapped.name, isAdmin: mapped.isAdmin };
+            headerUserName.textContent = currentUser.name;
+            headerUserWrap.classList.remove('hidden');
+            headerUserWrap.classList.add('flex');
+
+            document.getElementById('pkgDate').value = getTodayISO();
+            updateAdminGateUI();
+            showView('appView');
+            startRealtimeSync();
+        });
+
+        // Abrir modal Registrar Aula
+        document.getElementById('btnRegisterClass').addEventListener('click', () => {
+            if (!currentUser) return;
+            openModal('classModal');
+        });
+
+        // Salvar nova aula no Firestore
+        document.getElementById('classForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || isSubmittingClass) return;
+            if (!selectedClassStudent) {
+                updateClassStudentUI();
+                return;
+            }
+
+            isSubmittingClass = true;
+            const btn = document.getElementById('btnSubmitClass');
+            btn.disabled = true;
+            btn.textContent = 'Salvando...';
+
+            const now = Date.now();
+            const id = `cls_${now}_${Math.random().toString(36).slice(2, 6)}`;
+            const payload = normalizeRecord({
+                id,
+                type: 'class',
+                student: selectedClassStudent,
+                relativeName: selectedClassStudent === 'Parentes'
+                    ? document.getElementById('classRelativeName').value.trim()
+                    : '',
+                date: document.getElementById('classDate').value || getTodayISO(),
+                registeredBy: currentUser.name,
+                createdAt: now
+            }, id);
+
+            try {
+                await setDoc(doc(db, 'records', id), payload);
+                closeModal('classModal');
+                showToast('Aula registrada!');
+            } catch (err) {
+                console.error('Erro ao salvar aula:', err);
+                showToast('Erro ao registrar aula.', true);
+            } finally {
+                isSubmittingClass = false;
+                updateClassStudentUI();
+            }
+        });
+
+        // Salvar novo pacote no Firestore (Admin)
+        document.getElementById('packageForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !currentUser.isAdmin || isSubmittingPackage) return;
+
+            const credits = parseInt(document.getElementById('pkgCredits').value, 10);
+            const amount = parseFloat(document.getElementById('pkgAmount').value);
+            const date = document.getElementById('pkgDate').value || getTodayISO();
+
+            if (!credits || credits <= 0 || isNaN(amount) || amount < 0) {
+                showToast('Valores inválidos.', true);
+                return;
+            }
+
+            isSubmittingPackage = true;
+            const btn = document.getElementById('btnSubmitPackage');
+            btn.disabled = true;
+            btn.textContent = 'Salvando...';
+
+            const now = Date.now();
+            const id = `pkg_${now}_${Math.random().toString(36).slice(2, 6)}`;
+            const payload = normalizeRecord({
+                id,
+                type: 'package',
+                credits,
+                amount,
+                date,
+                registeredBy: currentUser.name,
+                createdAt: now
+            }, id);
+
+            try {
+                await setDoc(doc(db, 'records', id), payload);
+                showToast(`Pacote +${credits} créditos salvo!`);
+            } catch (err) {
+                console.error('Erro ao salvar pacote:', err);
+                showToast('Erro ao salvar pacote.', true);
+            } finally {
+                isSubmittingPackage = false;
+                btn.disabled = false;
+                btn.textContent = '+ Adicionar';
+            }
+        });
+
+        // PIN Admin (opcional)
+        document.getElementById('adminUnlockForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('adminPinInput');
+            const err = document.getElementById('adminPinError');
+            if (input.value.trim() === adminPin) {
+                isAdminUnlocked = true;
+                input.value = '';
+                err.classList.add('hidden');
+                updateAdminGateUI();
+                showToast('Admin desbloqueado!');
+            } else {
+                err.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('updatePinForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('newAdminPinInput');
+            const val = input.value.trim();
+            if (!/^\d{4}$/.test(val)) {
+                showToast('Informe 4 dígitos.', true);
+                return;
+            }
+            adminPin = val;
+            isAdminUnlocked = true;
+            try { localStorage.setItem(STORAGE_KEYS.adminPin, adminPin); } catch {}
+            input.value = '';
+            updateAdminGateUI();
+            showToast('PIN salvo!');
+        });
+
+        document.getElementById('btnRemoveAdminPin').addEventListener('click', () => {
+            adminPin = '';
+            isAdminUnlocked = true;
+            try { localStorage.removeItem(STORAGE_KEYS.adminPin); } catch {}
+            updateAdminGateUI();
+            showToast('PIN removido!');
+        });
+
+        // Excluir registro no histórico (Admin)
+        document.getElementById('historyList').addEventListener('click', (e) => {
+            const btn = e.target.closest('.delete-rec-btn');
+            if (!btn || !currentUser || !currentUser.isAdmin) return;
+            const id = btn.getAttribute('data-delete-id');
+            const rec = records.find((r) => r.id === id);
+            if (!rec) return;
+
+            pendingDeleteId = id;
+            document.getElementById('deleteSummary').textContent = rec.type === 'package'
+                ? `Pacote +${rec.credits} créditos (${brl.format(rec.amount)}) em ${formatDateBR(rec.date)}`
+                : `Aula de ${rec.student} em ${formatDateBR(rec.date)}`;
+            openModal('deleteModal');
+        });
+
+        document.getElementById('btnConfirmDelete').addEventListener('click', async () => {
+            if (!pendingDeleteId || !currentUser || !currentUser.isAdmin) return;
+            const idToDelete = pendingDeleteId;
+            pendingDeleteId = null;
+            try {
+                await deleteDoc(doc(db, 'records', idToDelete));
+                closeModal('deleteModal');
+                showToast('Registro excluído!');
+            } catch (err) {
+                console.error('Erro ao excluir registro:', err);
+                showToast('Erro ao excluir registro.', true);
+            }
+        });
+
+        // Exportar Backup JSON
+        document.getElementById('btnExportBackup').addEventListener('click', () => {
+            const payload = JSON.stringify({
+                app: 'Pantoja App',
+                exportedAt: new Date().toISOString(),
+                records
+            }, null, 2);
+            const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pantoja-app-backup-${getTodayISO()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Backup exportado!');
+        });
+
+        // Importar Backup JSON em lote (batch) para o Firestore
+        const importInput = document.getElementById('importFileInput');
+        document.getElementById('btnTriggerImport').addEventListener('click', () => {
+            if (!currentUser || !currentUser.isAdmin) return;
+            importInput.value = '';
+            importInput.click();
+        });
+
+        importInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                try {
+                    const parsed = JSON.parse(String(ev.target.result || ''));
+                    const list = Array.isArray(parsed.records) ? parsed.records : (Array.isArray(parsed) ? parsed : null);
+                    if (!list || list.length === 0) {
+                        showToast('Arquivo JSON sem registros.', true);
+                        return;
+                    }
+
+                    const normalized = list.map((item) => normalizeRecord(item)).filter(Boolean);
+                    const batch = writeBatch(db);
+                    normalized.forEach((rec) => {
+                        batch.set(doc(db, 'records', rec.id), rec);
+                    });
+
+                    await batch.commit();
+                    showToast(`${normalized.length} registros importados!`);
+                } catch (err) {
+                    console.error('Erro ao importar backup:', err);
+                    showToast('Erro ao importar JSON.', true);
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        // Inicialização de preferências locais
+        loadPreferences();
+        applyTheme();
+    </script>
+</body>
+</html>
